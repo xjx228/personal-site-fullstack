@@ -1,0 +1,64 @@
+<script setup>
+import { ref, provide } from 'vue'
+import { useRouter } from 'vue-router'
+import { SITE_CONFIG } from './config'
+import { useAuth } from './composables/useAuth'
+
+const cfg = SITE_CONFIG
+const router = useRouter()
+const { user, isLoggedIn, isAdmin, logout } = useAuth()
+const toastMsg = ref('')
+let toastTimer = null
+
+function showToast(msg) {
+  toastMsg.value = msg
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => (toastMsg.value = ''), 2500)
+}
+provide('toast', showToast)
+
+function goAdd() {
+  router.push({ path: '/bookmarks', query: { add: '1' } })
+}
+
+function handleLogout() {
+  logout()
+  showToast('已登出')
+  router.push('/')
+}
+</script>
+
+<template>
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <router-link to="/" class="brand">
+        <span class="brand-mark">◆</span>
+        <span class="brand-text">
+          <span class="brand-cn">{{ cfg.siteName }}</span>
+          <span class="brand-en">BOOKMARKS</span>
+        </span>
+      </router-link>
+      <div class="nav-links">
+        <router-link to="/" class="nav-link">首页</router-link>
+        <router-link to="/bookmarks" class="nav-link">收藏夹</router-link>
+        <router-link to="/guestbook" class="nav-link">留言板</router-link>
+        <button class="nav-link nav-add" @click="goAdd">＋ 添加收藏</button>
+        <span v-if="isLoggedIn" class="nav-user">
+          <span class="nav-username">{{ user.nickname || user.username }}<span v-if="isAdmin" class="admin-mark">版主</span></span>
+          <button class="nav-link" @click="handleLogout">登出</button>
+        </span>
+        <router-link v-else to="/login" class="nav-link nav-login">登录</router-link>
+      </div>
+    </div>
+  </nav>
+
+  <router-view />
+
+  <footer>
+    <div class="container">© 2026 {{ cfg.name }} · 用 AI 搭建的个人网站</div>
+  </footer>
+
+  <transition name="toast">
+    <div v-if="toastMsg" class="toast">{{ toastMsg }}</div>
+  </transition>
+</template>
