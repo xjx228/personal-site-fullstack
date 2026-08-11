@@ -111,17 +111,29 @@ npm start              # 启动后端（默认 3000 端口）
 - ✅ 前端 Vue 默认转义（防 XSS）
 - ⚠️ 生产环境务必修改 `JWT_SECRET` 和版主密码
 
-## 部署到 Render（免费 PaaS）
+## 部署到 Render（免费 PaaS，一键 Blueprint）
 
-1. 代码推到 GitHub 仓库
-2. Render → New Web Service → 选仓库
-3. Build Command: `npm install && npm run build`
-4. Start Command: `node server.js`
-5. 环境变量：`JWT_SECRET`（强随机值）、`ADMIN_PASSWORD`（改成你自己的）
-6. Render 免费 512MB 内存够用，SQLite 存在 ephemeral disk（重启清空）→ 长期建议挂载 Disk 到 `DATA_DIR=/data`
+仓库根目录已内置 `render.yaml`（Render Blueprint），会自动完成以下配置：
 
-## 数据备份
-数据库单文件 `data/site.db`，复制即备份：
+- **免费层**（512MB RAM，15 分钟无访问休眠、冷启动 30-60s）
+- **Node 24**（`node:sqlite` 免 flag 运行）
+- **持久磁盘** 1GB 挂载到 `/var/data`（SQLite 数据不再随部署丢失，费用约 ¥1.8/月）
+- **自动生成** `JWT_SECRET` 与版主密码（部署后到 Dashboard → Environment 查看）
+
+操作步骤：
+
+1. 把代码推到 GitHub（本仓库已关联 `xjx228/personal-site-fullstack`）
+2. 打开 [render.com](https://render.com) → 注册/登录（可用 GitHub 账号）
+3. 点击 **New +** → **Blueprint** → 选择 `personal-site-fullstack` 仓库
+4. 确认服务名/计划（保持 Free）→ **Apply**，等待构建部署（约 3-5 分钟）
+5. 部署完成后打开 `https://personal-site.onrender.com`，用版主账号登录
+6. 版主账号：用户名 `admin`，密码在 **Dashboard → 服务 → Environment** 里查看（`ADMIN_PASSWORD`）
+
+> 注意：免费实例冷启动需要 30-60 秒，第一次访问会稍慢；`JWT_SECRET` 和 `ADMIN_PASSWORD`
+> 由 Render 自动生成强随机值，无需手动设置。如需手动指定，在 Environment 里覆盖即可。
+
+### 数据备份
+SQLite 数据位于持久磁盘 `/var/data/site.db`，可用 Render Dashboard 的 Shell 执行：
 ```bash
-cp data/site.db backup-$(date +%F).db
+cp /var/data/site.db /var/data/backup-$(date +%F).db
 ```
