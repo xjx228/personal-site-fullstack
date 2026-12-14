@@ -2,8 +2,9 @@
 
 Vue 3 前端 + Cloudflare Workers 后端的个人站点：首页、收藏夹、留言板、注册登录、找回密码，以及挂在 `/docs/` 下的 LangChain 学习笔记文档站。
 
-- **线上**：https://xjx-site.xjx228.workers.dev
-- **文档站**：https://xjx-site.xjx228.workers.dev/docs/
+- **线上**：https://ahxjx.dpdns.org
+- **文档站**：https://ahxjx.dpdns.org/docs/
+- **备用入口**：https://xjx-site.xjx228.workers.dev（`*.workers.dev` 国内 DNS 被污染，仅作应急）
 
 ## 技术栈
 

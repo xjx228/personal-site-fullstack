@@ -8,6 +8,11 @@ import { buildSidebar, REPO } from '../pages.mjs'
 // 这里用绝对路径钉死，避免根目录凭空多出一个目录。
 const HERE = dirname(fileURLToPath(import.meta.url))
 
+// 主站地址。文档站在 base `/docs/` 下，nav 里指向主站首页的链接不能用相对路径
+// （会被 base 前缀拼成 /docs/xxx），必须是绝对地址。
+// 换域名时构建前设 SITE_ORIGIN 覆盖即可，不用改代码。
+const SITE_ORIGIN = (process.env.SITE_ORIGIN || 'https://ahxjx.dpdns.org').replace(/\/+$/, '')
+
 export default defineConfig({
   lang: 'zh-CN',
   title: 'LangChain 学习笔记',
@@ -45,7 +50,7 @@ export default defineConfig({
     nav: [
       { text: '笔记首页', link: '/' },
       { text: 'GitHub 仓库', link: REPO },
-      { text: '返回个人主页', link: 'https://xjx-site.xjx228.workers.dev/' },
+      { text: '返回个人主页', link: `${SITE_ORIGIN}/` },
     ],
 
     sidebar: buildSidebar(),
