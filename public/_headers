@@ -1,0 +1,12 @@
+# 带内容哈希的构建产物 → 浏览器强缓存一年
+# 文件名里已经有 hash，内容一变文件名就变，不存在缓存脏数据
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# VitePress 文档站的产物同样带 hash
+/docs/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# 头像也是哈希命名
+/avatar-*
+  Cache-Control: public, max-age=31536000, immutable

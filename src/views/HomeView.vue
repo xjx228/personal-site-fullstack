@@ -7,8 +7,9 @@ import avatarUrl from '../assets/avatar.jpg'
 
 const cfg = SITE_CONFIG
 const toast = inject('toast')
-const { stats, filtered, load, offline } = useBookmarks()
-const loaded = ref(false)
+const { stats, filtered, load, offline, bookmarks } = useBookmarks()
+// 有缓存就直接渲染，不再等跨境的这次请求
+const loaded = ref(bookmarks.value.length > 0)
 
 onMounted(async () => {
   try {

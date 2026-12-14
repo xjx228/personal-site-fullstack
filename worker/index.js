@@ -376,7 +376,21 @@ function ghHeaders(gh, extra = {}) {
   }
 }
 
+/* 收藏夹读取走边缘缓存：GitHub API 往返 200-600ms，而内容一天也改不了一次。
+   60 秒 TTL + 后台刷新，写入时主动失效，保证版主改完立刻能看到。 */
+function bookmarksCacheKey(c) {
+  return new Request(new URL('/api/bookmarks', c.req.url).toString(), { method: 'GET' })
+}
+
 app.get('/api/bookmarks', async (c) => {
+  const cache = caches.default
+  const key = bookmarksCacheKey(c)
+  const hit = await cache.match(key)
+  if (hit) {
+    const res = new Response(hit.body, hit)
+    res.headers.set('X-Cache', 'HIT')
+    return res
+  }
   const gh = ghConfig(c.env)
   if (!gh.token) return c.json({ error: 'not_configured', message: '服务端未配置 GITHUB_TOKEN' }, 503)
   try {
@@ -390,7 +404,16 @@ app.get('/api/bookmarks', async (c) => {
     let list = []
     try { list = JSON.parse(b64DecodeUtf8(data.content)) } catch (e) { list = [] }
     if (!Array.isArray(list)) list = []
-    return c.json({ list, sha: data.sha })
+    const body = JSON.stringify({ list, sha: data.sha })
+    const res = new Response(body, {
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'public, max-age=60',
+        'X-Cache': 'MISS',
+      },
+    })
+    c.executionCtx.waitUntil(cache.put(key, res.clone()))
+    return res
   } catch (e) {
     return c.json({ message: '读取收藏失败：' + e.message }, 502)
   }
@@ -420,6 +443,8 @@ app.put('/api/bookmarks', async (c) => {
       return c.json({ message: `保存失败 (${r.status})`, detail: t.slice(0, 200) }, 502)
     }
     const data = await r.json()
+    // 写成功后立刻失效边缘缓存，否则版主要等 60 秒才能看到自己的修改
+    await caches.default.delete(bookmarksCacheKey(c))
     return c.json({ ok: true, sha: (data.content && data.content.sha) || null })
   } catch (e) {
     return c.json({ message: '保存失败：' + e.message }, 502)

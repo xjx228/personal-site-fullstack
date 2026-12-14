@@ -68,8 +68,14 @@ function matchFilters(bm, { q = '', category = '', tag = '' } = {}) {
 
 export function useBookmarks() {
   async function load() {
-    loading.value = true
     error.value = ''
+    // 先把本地缓存铺上去：跨境链路偶尔要等好几秒，不能让首页一直转圈
+    // 网络回来后用最新数据覆盖，失败时这份缓存就是兜底
+    if (!bookmarks.value.length) {
+      const cached = readCache()
+      if (Array.isArray(cached) && cached.length) bookmarks.value = cached
+    }
+    loading.value = bookmarks.value.length === 0
     try {
       const { list, sha: s } = await ghGet()
       sha = s
