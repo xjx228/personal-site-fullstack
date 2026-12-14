@@ -1,0 +1,28 @@
+# Cloudflare Workers 部署配置
+# 本地开发：npm run cf:dev
+# 线上部署：npm run cf:deploy
+name = "xjx-site"
+main = "worker/index.js"
+compatibility_date = "2025-06-01"
+
+# 静态资源（Vue 构建产物 dist/）。命中文件直接返回，未命中交给 Worker
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+
+# D1 数据库。执行 `npx wrangler d1 create personal-site` 后把返回的 database_id 填到下面
+[[d1_databases]]
+binding = "DB"
+database_name = "personal-site"
+database_id = "9125835d-6112-403b-b92f-8d0f1f554ca6"
+
+[vars]
+ADMIN_USERNAME = "admin"
+SITE_NAME = "个人空间"
+GITHUB_OWNER = "xjx228"
+GITHUB_REPO = "-"
+GITHUB_PATH = "bookmarks.json"
+GITHUB_BRANCH = "main"
+
+[observability]
+enabled = true
