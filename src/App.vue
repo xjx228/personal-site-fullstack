@@ -44,6 +44,7 @@ function handleLogout() {
         <router-link to="/guestbook" class="nav-link">留言板</router-link>
         <!-- 文档站是独立的静态站，走整页跳转，不能交给 vue-router -->
         <a href="/docs/" class="nav-link">文档</a>
+        <router-link to="/repo" class="nav-link nav-src">源码</router-link>
         <button class="nav-link nav-add" @click="goAdd">＋ 添加收藏</button>
         <span v-if="isLoggedIn" class="nav-user">
           <router-link to="/account" class="nav-link">
@@ -59,7 +60,10 @@ function handleLogout() {
   <router-view />
 
   <footer>
-    <div class="container">© 2026 {{ cfg.name }} · 用 AI 搭建的个人网站</div>
+    <div class="container">
+      © 2026 {{ cfg.name }} · 用 AI 搭建的个人网站 ·
+      <router-link to="/repo" class="footer-link">源码与技术栈</router-link>
+    </div>
   </footer>
 
   <transition name="toast">

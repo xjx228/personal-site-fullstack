@@ -437,6 +437,8 @@ footer {
   border-top:1px solid var(--border); padding:1.4rem 0; text-align:center;
   color:var(--text-2); font-size:.84rem; margin-top:2.5rem; letter-spacing:.08em;
 }
+.footer-link { color: var(--cyan); text-decoration: none; }
+.footer-link:hover { color: var(--cyan-2); text-decoration: underline; }
 
 /* ===== Vue 过渡 ===== */
 .modal-enter-active, .modal-leave-active { transition: opacity .25s; }
@@ -474,6 +476,8 @@ footer {
   .nav-links { gap: .1rem; }
   .nav-link { padding: .4rem .55rem; font-size: .85rem; letter-spacing: .02em; }
   .nav-add { padding: .35rem .65rem; font-size: .84rem; margin-left: .15rem; }
+  /* 手机导航放不下，源码入口收进页脚 */
+  .nav-src { display: none; }
 
   /* Hero */
   .hero { padding: 2.2rem 0 1.6rem; }

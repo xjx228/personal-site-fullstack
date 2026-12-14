@@ -5,6 +5,13 @@ name = "xjx-site"
 main = "worker/index.js"
 compatibility_date = "2025-06-01"
 
+# 自定义域名：Cloudflare 会自动创建 DNS 记录并签发证书
+# workers.dev 地址同时保留，两个入口指向同一个 Worker
+workers_dev = true
+routes = [
+  { pattern = "ahxjx.dpdns.org", custom_domain = true }
+]
+
 # 静态资源（Vue 构建产物 dist/）。命中文件直接返回，未命中交给 Worker
 [assets]
 directory = "./dist"
