@@ -1,0 +1,28 @@
+# 本地开发密钥模板：复制为 .dev.vars 后填入真实值（.dev.vars 已被 gitignore）
+# 线上部署时用 `npx wrangler secret put <名称>` 写入，不要提交到仓库
+
+# JWT 签名密钥。生成：node -e "console.log(crypto.randomBytes(48).toString('base64url'))"
+JWT_SECRET=
+
+# 版主账号。ADMIN_PASSWORD 仅在数据库里还没有管理员时用于首次建号，之后不再生效
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=
+
+# 收藏夹：GitHub PAT，只需目标仓库的 Contents 读写权限（服务端使用，不下发前端）
+GITHUB_TOKEN=
+
+# 邮件通道：Resend HTTP API（Workers 无 TCP，不能用 SMTP）
+# 未配置时 /api/health 返回 mail:false，前端邮箱通道自动置灰
+RESEND_API_KEY=
+
+# 发件人地址。未验证域名时只能留空，走 Resend 沙箱地址 onboarding@resend.dev
+# 验证自有域名后可改成 noreply@你的域名
+MAIL_FROM=
+
+# 以下为非机密配置，写在 wrangler.toml 的 [vars] 里，此处列出仅为说明用途
+# ADMIN_USERNAME=admin
+# SITE_NAME=个人空间
+# GITHUB_OWNER=xjx228
+# GITHUB_REPO=-
+# GITHUB_PATH=bookmarks.json
+# GITHUB_BRANCH=main
