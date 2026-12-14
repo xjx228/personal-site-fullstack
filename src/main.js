@@ -5,6 +5,8 @@ import HomeView from './views/HomeView.vue'
 import BookmarksView from './views/BookmarksView.vue'
 import GuestbookView from './views/GuestbookView.vue'
 import LoginView from './views/LoginView.vue'
+import ForgotPasswordView from './views/ForgotPasswordView.vue'
+import AccountView from './views/AccountView.vue'
 import { useAuth } from './composables/useAuth'
 import './styles.css'
 
@@ -15,6 +17,8 @@ const router = createRouter({
     { path: '/bookmarks', name: 'bookmarks', component: BookmarksView },
     { path: '/guestbook', name: 'guestbook', component: GuestbookView },
     { path: '/login', name: 'login', component: LoginView },
+    { path: '/forgot', name: 'forgot', component: ForgotPasswordView },
+    { path: '/account', name: 'account', component: AccountView },
   ],
   scrollBehavior() { return { top: 0 } },
 })

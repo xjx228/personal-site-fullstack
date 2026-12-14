@@ -10,11 +10,4 @@ export const SITE_CONFIG = {
     { name: 'B站', url: 'https://space.bilibili.com/269687701?spm_id_from=333.1007.0.0' },
     { name: '邮箱', url: 'mailto:1786936629@qq.com' },
   ],
-  github: {
-    token: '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',
-    owner: 'xjx228',
-    repo: '-',
-    path: 'bookmarks.json',
-    branch: 'main',
-  },
 }

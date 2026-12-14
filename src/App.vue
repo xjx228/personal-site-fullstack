@@ -44,7 +44,9 @@ function handleLogout() {
         <router-link to="/guestbook" class="nav-link">留言板</router-link>
         <button class="nav-link nav-add" @click="goAdd">＋ 添加收藏</button>
         <span v-if="isLoggedIn" class="nav-user">
-          <span class="nav-username">{{ user.nickname || user.username }}<span v-if="isAdmin" class="admin-mark">版主</span></span>
+          <router-link to="/account" class="nav-link">
+            <span class="nav-username">{{ user.nickname || user.username }}<span v-if="isAdmin" class="admin-mark">版主</span></span>
+          </router-link>
           <button class="nav-link" @click="handleLogout">登出</button>
         </span>
         <router-link v-else to="/login" class="nav-link nav-login">登录</router-link>

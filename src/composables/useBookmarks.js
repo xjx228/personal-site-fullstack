@@ -1,50 +1,31 @@
 import { ref, computed } from 'vue'
-import { SITE_CONFIG } from '../config'
+import { useAuth } from './useAuth'
 
-const gh = SITE_CONFIG.github
-
-/* ---------- base64 编解码（兼容中文） ---------- */
-function b64encode(str) {
-  return btoa(unescape(encodeURIComponent(str)))
-}
-function b64decode(b64) {
-  return decodeURIComponent(escape(atob(b64.replace(/\n/g, ''))))
-}
-
-/* ---------- GitHub Contents API 读写 ---------- */
+/* ---------- 收藏夹后端代理读写（token 只在服务端） ---------- */
 async function ghGet() {
-  const res = await fetch(
-    `https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/${gh.path}?ref=${gh.branch}`,
-    { headers: { Authorization: `Bearer ${gh.token}`, Accept: 'application/vnd.github+json' } }
-  )
-  if (res.status === 404) return { list: [], sha: null }
+  const res = await fetch('/api/bookmarks')
+  if (res.status === 503) throw new Error('收藏服务未配置')
   if (!res.ok) throw new Error('读取收藏失败')
   const data = await res.json()
-  let list = []
-  try { list = JSON.parse(b64decode(data.content)) } catch (e) { list = [] }
-  return { list, sha: data.sha }
+  return { list: Array.isArray(data.list) ? data.list : [], sha: data.sha || null }
 }
 
 async function ghPut(list, sha) {
-  const res = await fetch(
-    `https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/${gh.path}`,
-    {
-      method: 'PUT',
-      headers: { Authorization: `Bearer ${gh.token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        message: `update bookmarks (${new Date().toISOString()})`,
-        content: b64encode(JSON.stringify(list)),
-        sha: sha || undefined,
-        branch: gh.branch,
-      }),
-    }
-  )
-  if (!res.ok) {
-    let msg = '保存失败'
-    try { const d = await res.json(); if (d && d.message) msg = d.message } catch (e) {}
-    throw new Error(msg)
-  }
-  return (await res.json()).content.sha
+  const { token } = useAuth()
+  const res = await fetch('/api/bookmarks', {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token.value ? { Authorization: `Bearer ${token.value}` } : {}),
+    },
+    body: JSON.stringify({ list, sha }),
+  })
+  let data = {}
+  try { data = await res.json() } catch (e) { /* ignore */ }
+  if (res.status === 401) throw new Error('登录已过期，请重新登录')
+  if (res.status === 403) throw new Error('只有版主可以修改收藏')
+  if (!res.ok) throw new Error(data.message || '保存失败')
+  return data.sha || null
 }
 
 /* ---------- 本地缓存（网络兜底，数据永不丢失） ---------- */

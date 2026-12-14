@@ -45,11 +45,10 @@ CREATE TABLE announcements (
 );
 ```
 
-## 版主账号（初始）
-- **用户名**：`admin`
-- **密码**：`admin123456`
-- 首次启动自动创建，可通过环境变量 `ADMIN_USERNAME` / `ADMIN_PASSWORD` 自定义
-- **部署后请尽快登录并修改**（或用环境变量覆盖）
+## 版主账号
+- **用户名**：`admin`（可用 `ADMIN_USERNAME` 覆盖）
+- **密码**：由环境变量 `ADMIN_PASSWORD` 指定，首次启动时写入数据库；未设置时使用内置默认值
+- **部署后请尽快登录并修改**
 
 ## 本地运行
 
@@ -71,7 +70,12 @@ npm start              # 启动后端（默认 3000 端口）
 | `DATA_DIR` | SQLite 目录 | `./data` |
 | `JWT_SECRET` | JWT 签名密钥 | dev 默认值（生产必改） |
 | `ADMIN_USERNAME` | 版主用户名 | `admin` |
-| `ADMIN_PASSWORD` | 版主密码 | `admin123456` |
+| `ADMIN_PASSWORD` | 版主密码 | 内置默认值，生产必改 |
+| `GITHUB_TOKEN` | GitHub PAT，用于收藏夹读写（服务端使用，不下发前端） | 无 |
+| `GITHUB_OWNER` / `GITHUB_REPO` | 收藏数据所在仓库 | `xjx228` / `-` |
+| `GITHUB_PATH` / `GITHUB_BRANCH` | 数据文件路径与分支 | `bookmarks.json` / `main` |
+| `SMTP_HOST` / `SMTP_PORT` | 邮件服务器（找回密码用） | `smtp.qq.com` / `465` |
+| `SMTP_USER` / `SMTP_PASS` | 发信邮箱与授权码 | 无（未配置则邮箱找回不可用） |
 
 ## REST API
 

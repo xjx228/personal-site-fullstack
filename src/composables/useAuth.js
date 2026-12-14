@@ -39,12 +39,16 @@ async function login(username, password) {
   return data.user
 }
 
-async function register(username, password, nickname) {
-  const data = await api('/api/auth/register', { method: 'POST', body: JSON.stringify({ username, password, nickname }) })
+async function register(username, password, nickname, email) {
+  const data = await api('/api/auth/register', {
+    method: 'POST',
+    body: JSON.stringify({ username, password, nickname, email }),
+  })
   token.value = data.token
   user.value = data.user
   localStorage.setItem(TOKEN_KEY, data.token)
-  return data.user
+  // 返回完整响应，调用方可拿到一次性的 recoveryCode
+  return data
 }
 
 const isLoggedIn = computed(() => !!user.value)

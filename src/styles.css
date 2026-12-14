@@ -522,3 +522,48 @@ footer {
   /* 离线提示条 */
   .offline-banner { font-size: .78rem; padding: .5rem .75rem; }
 }
+/* ==========================================================
+   找回密码 / 账号页
+   ========================================================== */
+.step-tip { font-size: .88rem; color: var(--text-2); margin-bottom: 1rem; text-align: center; }
+.step-tip b { color: var(--text); }
+
+.account-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; max-width: 900px; margin: 1.5rem auto; }
+@media (max-width: 780px) { .account-grid { grid-template-columns: 1fr; } }
+
+.kv { display: flex; justify-content: space-between; padding: .45rem 0; font-size: .88rem; border-bottom: 1px dashed var(--border); }
+.kv span { color: var(--text-2); }
+.kv b { color: var(--text); font-weight: 600; }
+
+.hr { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+
+.ok-msg { color: var(--teal); font-size: .84rem; margin: .4rem 0; }
+.auth-error { color: var(--danger); font-size: .84rem; margin: .4rem 0; }
+
+.code-box { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; background: var(--gold-soft); border: 1px dashed var(--gold); padding: .6rem .8rem; margin: .3rem 0 .6rem; }
+.code-box code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1rem; letter-spacing: 2px; color: var(--gold-2); font-weight: 600; }
+.code-box .btn { padding: .25rem .6rem; font-size: .78rem; }
+
+.plain-input { padding: .5rem .7rem; border: 1px solid var(--border-2); background: var(--card-2); color: var(--text); font-family: inherit; font-size: .9rem; outline: none; }
+.plain-input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(14,155,176,.12); }
+
+/* grid 里的 auth-card 不要被 margin:auto 影响，强制填满列宽 */
+.account-grid > .auth-card { margin: 0; width: 100%; max-width: none; }
+
+/* 找回密码：通道卡片（任选其一） */
+.channel-list { display: flex; flex-direction: column; gap: .55rem; margin: .2rem 0 1rem; }
+.channel-item {
+  display: block; width: 100%; text-align: left; cursor: pointer;
+  padding: .65rem .8rem; border: 1px solid var(--border-2);
+  background: var(--card-2); color: var(--text); font-family: inherit; font-size: inherit;
+  transition: border-color .15s, background .15s;
+}
+.channel-item:hover:not(:disabled):not(.static) { border-color: var(--cyan); }
+.channel-item.active { border-color: var(--cyan); background: rgba(14, 155, 176, .07); }
+.channel-item.off { cursor: not-allowed; opacity: .6; }
+.channel-item.static { cursor: default; border-style: dashed; margin-top: .2rem; }
+.channel-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.channel-name { font-weight: 600; font-size: .92rem; }
+.channel-badge { font-size: .72rem; padding: .1rem .45rem; border: 1px solid var(--border-2); color: var(--text-2); white-space: nowrap; }
+.channel-badge.ok { color: var(--teal); border-color: var(--teal); }
+.channel-desc { display: block; font-size: .8rem; color: var(--text-2); margin-top: .25rem; line-height: 1.55; }
