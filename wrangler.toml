@@ -4,6 +4,8 @@
 name = "xjx-site"
 main = "worker/index.js"
 compatibility_date = "2025-06-01"
+# worker-mailer 通过 cloudflare:sockets 直连 SMTP，需要 Node 兼容层
+compatibility_flags = ["nodejs_compat"]
 
 # 自定义域名：Cloudflare 会自动创建 DNS 记录并签发证书
 # workers.dev 地址同时保留，两个入口指向同一个 Worker
@@ -26,6 +28,7 @@ database_id = "9125835d-6112-403b-b92f-8d0f1f554ca6"
 [vars]
 ADMIN_USERNAME = "admin"
 SITE_NAME = "个人空间"
+MAIL_FROM_NAME = "个人空间"
 GITHUB_OWNER = "xjx228"
 GITHUB_REPO = "-"
 GITHUB_PATH = "bookmarks.json"

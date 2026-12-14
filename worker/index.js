@@ -13,7 +13,7 @@
 import { Hono } from 'hono'
 import * as db from './db.js'
 import { signToken, verifyToken } from './auth.js'
-import { mailReady, sendMail } from './mail.js'
+import { mailReady, mailProvider, sendMail } from './mail.js'
 
 const app = new Hono()
 
@@ -344,7 +344,7 @@ app.delete('/api/announcements/:id', async (c) => {
 })
 
 /* ================= 健康检查 ================= */
-app.get('/api/health', (c) => c.json({ ok: true, mode: 'worker', mail: mailReady(c.env) }))
+app.get('/api/health', (c) => c.json({ ok: true, mode: 'worker', mail: mailReady(c.env), provider: mailProvider(c.env) }))
 
 /* ================= 收藏夹：GitHub Contents API 代理 ================= */
 function ghConfig(env) {

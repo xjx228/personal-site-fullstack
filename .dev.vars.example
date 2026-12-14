@@ -11,13 +11,20 @@ ADMIN_PASSWORD=
 # 收藏夹：GitHub PAT，只需目标仓库的 Contents 读写权限（服务端使用，不下发前端）
 GITHUB_TOKEN=
 
-# 邮件通道：Resend HTTP API（Workers 无 TCP，不能用 SMTP）
-# 未配置时 /api/health 返回 mail:false，前端邮箱通道自动置灰
-RESEND_API_KEY=
+# 邮件通道一：SMTP 直连（推荐）。Workers 只封 25 端口，465/587 可用
+# QQ 邮箱：设置 → 账户 → 开启 SMTP 服务，生成「授权码」（不是登录密码）
+SMTP_HOST=smtp.qq.com
+SMTP_PORT=465
+SMTP_USER=
+SMTP_PASS=
 
-# 发件人地址。未验证域名时只能留空，走 Resend 沙箱地址 onboarding@resend.dev
-# 验证自有域名后可改成 noreply@你的域名
+# 发件人地址，留空则等于 SMTP_USER。可用 QQ 邮箱的英文别名遮掉 QQ 号
 MAIL_FROM=
+MAIL_FROM_NAME=个人空间
+
+# 邮件通道二：Resend HTTP API（兜底）。没配 SMTP 时才会用到
+# 注意：Resend 拒绝免费公共域名（dpdns.org / us.kg 等），默认发件人只能发给账号本人
+RESEND_API_KEY=
 
 # 以下为非机密配置，写在 wrangler.toml 的 [vars] 里，此处列出仅为说明用途
 # ADMIN_USERNAME=admin

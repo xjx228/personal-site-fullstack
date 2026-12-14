@@ -14,7 +14,7 @@ Vue 3 前端 + Cloudflare Workers 后端的个人站点：首页、收藏夹、�
 | 数据库 | Cloudflare D1 | SQLite 语法，建表幂等，冷启动自动补齐 |
 | 鉴权 | Web Crypto（HS256 JWT） | 无第三方依赖；改密后旧 token 立即失效 |
 | 密码 | PBKDF2 + 随机 salt | Web Crypto 原生实现 |
-| 发信 | Resend HTTP API | Workers 无 TCP，不能用 SMTP |
+| 发信 | QQ SMTP over `cloudflare:sockets` | Workers 只封 25 端口，465 可直连；SPF/DKIM 由 QQ 签发，DMARC 能过 |
 | 文档站 | VitePress | 正文从 `langchain_demo/docs` 同步，不在本仓库留副本 |
 
 ## 目录结构
@@ -24,7 +24,7 @@ worker/            Workers 后端
   index.js         Hono 路由（25 个接口）+ 静态资源与 SPA 回退
   auth.js          JWT 签发校验、PBKDF2 密码哈希
   db.js            D1 数据层，建表语句幂等
-  mail.js          Resend 发信封装
+  mail.js          发信封装（SMTP 优先，Resend 兜底）
 src/               Vue 前端（views / components / composables）
   views/           HomeView / BookmarksView / GuestbookView / LoginView / AccountView / ForgotPasswordView
 docs-site/         VitePress 配置与同步脚本
@@ -93,8 +93,10 @@ npx wrangler secret put RESEND_API_KEY   # 可选，不配则邮箱找回通道�
 | `JWT_SECRET` | 是 | JWT 签名密钥，缺失则登录报错 |
 | `GITHUB_TOKEN` | 是 | 收藏夹读写，只需目标仓库 Contents 权限 |
 | `ADMIN_PASSWORD` | 否 | 仅在库中没有管理员时用于首次建号，之后不再生效 |
-| `RESEND_API_KEY` | 否 | 不配则 `/api/health` 返回 `mail:false`，邮箱找回通道置灰 |
-| `MAIL_FROM` | 否 | 发件人。未验证域名时留空，走 `onboarding@resend.dev` |
+| `RESEND_API_KEY` | 否 | 仅在没配 SMTP 时兜底；不配且无 SMTP 则 `mail:false`，邮箱找回通道置灰 |
+| `SMTP_HOST` / `SMTP_PORT` | 否 | 如 `smtp.qq.com` / `465`（465 隐式 TLS，587 走 STARTTLS） |
+| `SMTP_USER` / `SMTP_PASS` | 否 | 邮箱账号 + 授权码（不是登录密码）。配了就走 SMTP，优先于 Resend |
+| `MAIL_FROM` | 否 | 发件人地址，默认等于 `SMTP_USER`；可填 QQ 邮箱的英文别名 |
 
 ## 数据库
 
@@ -173,16 +175,23 @@ token_version        改密后自增，使旧 JWT 立即失效
 - **「在 GitHub 查看此文档」不能靠路由反推文件名**。路由是英文 slug，仓库里是中文文件名，所以同步脚本会往每篇注入 frontmatter `githubPath`。
 - **`cacheDir` 用绝对路径钉死**。默认按进程 cwd 解析，从仓库根构建会在根目录生成 `.vitepress/cache`。
 
-## 邮件通道的限制
+## 邮件通道
 
-Workers 运行在 V8 隔离环境，没有 `net`/`tls`，**无法使用 SMTP**（QQ 邮箱授权码那套在这里跑不了）。因此发信走 Resend 的 HTTPS 接口。
+发信走 **SMTP 直连**，不是邮件服务商的 HTTP API。原因很实际：
 
-未验证自有域名时，Resend 处于沙箱模式，**收件人只能是 Resend 账号自己的注册邮箱**。这意味着：
+- Resend 等 ESP 一律拒绝免费域名（`dpdns.org` 这类），`POST /domains` 直接 422 `We don't allow free public domains`；子域同样被拒。
+- 就算换个服务商，只要发件人写成 `xxx@qq.com`，SPF 对不上（QQ 的 SPF 里没有对方 IP）、DKIM 也只有 QQ 能签，DMARC 必然 fail。qq.com 的策略是 `p=quarantine`，等于直接进垃圾箱。**任何第三方 ESP 都救不了免费邮箱发件人。**
+- 只有让信从邮箱自己的服务器发出才能通过验证：QQ 的 SMTP 服务器发信，SPF 天然对齐、DKIM 由 QQ 签名。
 
-- 版主账号的邮箱通道可用（收件人是账号本人）
-- 访客绑定了自己的邮箱也**收不到**验证码，会被 Resend 拒绝（403 / 422）
+Workers 以前确实发不了 SMTP，但 `cloudflare:sockets` 现在支持出站 TCP，只封 25 端口，465/587 都能连。`worker-mailer` 就是基于它写的 SMTP 客户端，需要在 `wrangler.toml` 打开 `nodejs_compat`。
 
-要让访客自助找回密码，必须绑定域名并在 Resend 验证。短期可加 `MAIL_SANDBOX_TO` 让前端对访客诚实置灰，而非弹出英文报错。
+配置四项即可：`SMTP_HOST=smtp.qq.com`、`SMTP_PORT=465`、`SMTP_USER`、`SMTP_PASS`（QQ 邮箱设置里生成的授权码）。
+
+注意：
+
+- 发件人显示的就是你的邮箱地址（可在 QQ 邮箱设置英文别名后填进 `MAIL_FROM` 遮掉 QQ 号）
+- QQ 个人邮箱 SMTP 有每日发信量上限，个人站足够；触发风控时会在返回里看到 535/550
+- Resend 仍保留为兜底：删掉 `SMTP_*` 就自动切回 HTTP API
 
 ## 安全说明
 

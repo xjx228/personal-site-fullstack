@@ -37,7 +37,7 @@ const tree = `personal-site-fullstack/
 │  ├─ index.js       25 个接口 + SPA 回退
 │  ├─ auth.js        JWT 签发校验、PBKDF2 密码哈希
 │  ├─ db.js          D1 建表与查询
-│  └─ mail.js        Resend 发信（Workers 无 TCP，不能用 SMTP）
+│  └─ mail.js        发信封装（SMTP 直连优先，Resend 兜底）
 ├─ docs-site/        VitePress 文档站，构建产物输出到 /docs/
 └─ wrangler.toml     D1 绑定、自定义域、静态资源托管`
 
