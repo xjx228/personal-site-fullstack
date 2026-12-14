@@ -421,9 +421,25 @@ app.put('/api/bookmarks', async (c) => {
   }
 })
 
-/* ================= 兜底：静态资源 / SPA ================= */
-app.notFound((c) => {
-  if (c.req.path.startsWith('/api/')) return c.json({ message: '接口不存在' }, 404)
+/* ================= 兜底：静态资源 / SPA / 文档站 ================= */
+app.notFound(async (c) => {
+  const path = c.req.path
+
+  if (path.startsWith('/api/')) return c.json({ message: '接口不存在' }, 404)
+
+  // 文档站挂在 /docs/ 下，是独立的静态站（VitePress 构建产物）。
+  // 它走整页跳转、不走 Vue Router，所以不能套用下面的 SPA 回退，
+  // 否则访问 /docs/一串不存在的路径 会被渲染成个人站首页，容易误导。
+  if (path === '/docs') return c.redirect('/docs/', 301)
+  if (path.startsWith('/docs/')) {
+    if (!c.env.ASSETS) return c.text('文档站未构建，请先 npm run build:docs', 404)
+    const u = new URL(c.req.url)
+    u.pathname = '/docs/404.html'
+    const res = await c.env.ASSETS.fetch(new Request(u.toString(), { headers: c.req.raw.headers }))
+    // ASSETS 返回的是 200，这里显式改成 404，避免搜索引擎把空页面当正常内容收录
+    return new Response(res.body, { status: 404, headers: res.headers })
+  }
+
   // SPA 深链：静态资源里没有对应文件时，回退到 index.html 交给前端路由处理
   if (c.env.ASSETS) {
     const url = new URL(c.req.url)

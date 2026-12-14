@@ -1,0 +1,37 @@
+/* 文档站自定义样式：只做小幅修补，主体沿用 VitePress 默认主题 */
+
+/* 每页底部的「在 GitHub 查看此文档」 */
+.gh-source {
+  margin: 32px 0 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--vp-c-divider);
+  font-size: 14px;
+}
+
+.gh-source a {
+  color: var(--vp-c-brand-1);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.gh-source a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.gh-source-arrow {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+/* 笔记里代码较多，行内代码加一点点底色区分，避免和正文糊在一起 */
+.vp-doc :not(pre) > code {
+  background-color: var(--vp-c-default-soft);
+  font-size: 0.875em;
+}
+
+/* 中文段落行高略放宽，长文阅读更舒服 */
+.vp-doc p,
+.vp-doc li {
+  line-height: 1.75;
+}

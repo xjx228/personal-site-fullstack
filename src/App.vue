@@ -42,6 +42,8 @@ function handleLogout() {
         <router-link to="/" class="nav-link">首页</router-link>
         <router-link to="/bookmarks" class="nav-link">收藏夹</router-link>
         <router-link to="/guestbook" class="nav-link">留言板</router-link>
+        <!-- 文档站是独立的静态站，走整页跳转，不能交给 vue-router -->
+        <a href="/docs/" class="nav-link">文档</a>
         <button class="nav-link nav-add" @click="goAdd">＋ 添加收藏</button>
         <span v-if="isLoggedIn" class="nav-user">
           <router-link to="/account" class="nav-link">

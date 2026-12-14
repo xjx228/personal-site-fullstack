@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && npm run build:docs",
+    "build:site": "vite build",
+    "build:docs": "node docs-site/scripts/sync-docs.mjs && vitepress build docs-site",
+    "docs:dev": "node docs-site/scripts/sync-docs.mjs && vitepress dev docs-site",
     "start": "node server.js",
     "cf:dev": "wrangler dev",
     "cf:deploy": "wrangler deploy"
@@ -20,6 +23,7 @@
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.0.4",
     "vite": "^5.2.0",
+    "vitepress": "^1.6.4",
     "wrangler": "^4.173.1"
   }
 }

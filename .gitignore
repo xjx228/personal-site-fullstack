@@ -7,6 +7,14 @@ data/
 .dev.vars
 .wrangler/
 
+# VitePress 缓存：只忽略仓库根目录的（docs-site/.vitepress/ 里是配置与主题，必须提交）
+/.vitepress/
+
+# 文档站：正文由 sync-docs.mjs 从 langchain_demo 同步，不提交副本
+docs-site/pages/
+docs-site/.vitepress/cache/
+docs-site/.vitepress/dist/
+
 # 会话存档 / 内部笔记：含账号 ID、服务配置等内部信息，绝不进版本库
 对话存档-*.md
 会话存档-*.md
