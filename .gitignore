@@ -6,3 +6,9 @@ data/
 *.log
 .dev.vars
 .wrangler/
+
+# 会话存档 / 内部笔记：含账号 ID、服务配置等内部信息，绝不进版本库
+对话存档-*.md
+会话存档-*.md
+*.local.md
+
