@@ -167,6 +167,11 @@ app.post('/api/auth/recover/email/send', async (c) => {
   const row = await db.findUserByUsername(c.env, username)
   if (!row) return c.json({ message: '账号不存在' }, 404)
   if (!row.email) return c.json({ message: '该账号未绑定邮箱' }, 400)
+  // 三层限流：单账号 1 次/分钟、5 次/小时；单 IP 5 次/小时；全站 40 封/天
+  // 目的不是防刷页面，而是保护发信用的 QQ 账号不被风控（535/550）
+  const ip = c.req.header('CF-Connecting-IP') || 'unknown'
+  if (!rateLimit(`mailip:${ip}`, 5, 60 * 60 * 1000)) return c.json({ message: '发送太频繁，请稍后再试' }, 429)
+  if (!rateLimit('mailall', 40, 24 * 60 * 60 * 1000)) return c.json({ message: '今日邮件额度已用完，请明天再试或使用恢复码' }, 429)
   if (!rateLimit(`mail:${username}`, 1, 60 * 1000)) return c.json({ message: '发送太频繁，请 1 分钟后再试' }, 429)
   if (!rateLimit(`mailh:${username}`, 5, 60 * 60 * 1000)) return c.json({ message: '今日发送次数过多' }, 429)
   const code = await db.issueEmailCode(c.env, row.id)
