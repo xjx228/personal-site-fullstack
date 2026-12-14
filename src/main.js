@@ -21,6 +21,8 @@ const router = createRouter({
     { path: '/forgot', name: 'forgot', component: ForgotPasswordView },
     { path: '/account', name: 'account', component: AccountView },
     { path: '/repo', name: 'repo', component: RepoView },
+    // 未知路径（比如误写成 #/docs/）兜底回首页，避免只渲染出页脚的空白页
+    { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
   scrollBehavior() { return { top: 0 } },
 })

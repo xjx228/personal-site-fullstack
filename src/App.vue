@@ -45,7 +45,7 @@ function handleLogout() {
         <!-- 文档站是独立的静态站，走整页跳转，不能交给 vue-router -->
         <a href="/docs/" class="nav-link">文档</a>
         <router-link to="/repo" class="nav-link nav-src">源码</router-link>
-        <button class="nav-link nav-add" @click="goAdd">＋ 添加收藏</button>
+        <button v-if="isAdmin" class="nav-link nav-add" @click="goAdd">＋ 添加收藏</button>
         <span v-if="isLoggedIn" class="nav-user">
           <router-link to="/account" class="nav-link">
             <span class="nav-username">{{ user.nickname || user.username }}<span v-if="isAdmin" class="admin-mark">版主</span></span>

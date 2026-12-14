@@ -22,9 +22,10 @@ async function ghPut(list, sha) {
   })
   let data = {}
   try { data = await res.json() } catch (e) { /* ignore */ }
-  if (res.status === 401) throw new Error('登录已过期，请重新登录')
-  if (res.status === 403) throw new Error('只有版主可以修改收藏')
-  if (!res.ok) throw new Error(data.message || '保存失败')
+  const fail = (msg) => { const err = new Error(msg); err.status = res.status; return err }
+  if (res.status === 401) throw fail('登录已过期，请重新登录')
+  if (res.status === 403) throw fail('只有版主可以修改收藏')
+  if (!res.ok) throw fail(data.message || '保存失败')
   return data.sha || null
 }
 
@@ -116,6 +117,8 @@ export function useBookmarks() {
       clearPending()
       offline.value = false
     } catch (e) {
+      // 权限问题（没登录 / 不是版主）不能当成网络波动，否则会误导并留下脏缓存
+      if (e.status === 401 || e.status === 403) throw e
       writePending(next)
       offline.value = true
       throw new Error('网络波动，数据已保存到本地，联网后会自动同步')

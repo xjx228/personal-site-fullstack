@@ -2,11 +2,13 @@
 import { ref, computed, onMounted, watch, inject } from 'vue'
 import { useRoute } from 'vue-router'
 import { useBookmarks } from '../composables/useBookmarks'
+import { useAuth } from '../composables/useAuth'
 import BookmarkCard from '../components/BookmarkCard.vue'
 import BookmarkModal from '../components/BookmarkModal.vue'
 
 const route = useRoute()
 const toast = inject('toast')
+const { isAdmin } = useAuth()
 const { bookmarks, loading, offline, categories, tags, stats, filtered, load, create, update, remove } = useBookmarks()
 
 const search = ref('')
@@ -31,11 +33,16 @@ watch(() => route.query.add, (val) => {
 }, { immediate: true })
 
 function openAdd() {
+  if (!isAdmin.value) {
+    toast('收藏夹只有版主能修改，请先登录')
+    return
+  }
   editing.value = null
   showModal.value = true
 }
 
 function openEdit(bm) {
+  if (!isAdmin.value) return
   editing.value = bm
   showModal.value = true
 }
@@ -53,6 +60,8 @@ async function handleSubmit(data) {
     showModal.value = false
   } catch (e) {
     toast(e.message || '保存失败')
+    // 权限类失败：回滚乐观更新，避免本地多出一条实际不存在的收藏
+    if (e.status === 401 || e.status === 403) await load()
   } finally {
     saving.value = false
   }
@@ -65,6 +74,7 @@ async function handleDelete(bm) {
     toast('已删除')
   } catch (e) {
     toast(e.message || '删除失败')
+    if (e.status === 401 || e.status === 403) await load()
   }
 }
 </script>
@@ -77,7 +87,7 @@ async function handleDelete(bm) {
         <h1 class="page-title">我的收藏<span class="page-title-en">BOOKMARKS COLLECTION</span></h1>
         <div class="toolbar-actions">
           <span class="mode-badge">☁️ GitHub 云存储</span>
-          <button class="btn btn-primary" @click="openAdd">＋ 添加收藏</button>
+          <button v-if="isAdmin" class="btn btn-primary" @click="openAdd">＋ 添加收藏</button>
         </div>
       </div>
       <div class="search-row">
@@ -103,7 +113,7 @@ async function handleDelete(bm) {
     <div v-if="loading" class="loading"><div class="spinner"></div></div>
     <div v-else-if="result.length" class="cards-grid" style="position:relative">
       <transition-group name="bm-list">
-        <BookmarkCard v-for="bm in result" :key="bm.id" :bm="bm" @edit="openEdit" @delete="handleDelete" />
+        <BookmarkCard v-for="bm in result" :key="bm.id" :bm="bm" :readonly="!isAdmin" @edit="openEdit" @delete="handleDelete" />
       </transition-group>
     </div>
     <div v-else class="empty">

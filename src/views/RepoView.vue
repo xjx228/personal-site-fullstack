@@ -19,7 +19,7 @@ const repos = [
     stats: ['50 个文件', '5,768 行', '13 篇笔记'],
     url: 'https://github.com/xjx228/langchain_demo',
     tags: ['Python', 'LangChain', 'Markdown'],
-    extra: { text: '在站内阅读', to: '/docs/' },
+    extra: { text: '在站内阅读', href: '/docs/' },
   },
 ]
 
@@ -115,7 +115,8 @@ app.notFound(async (c) => {
         </div>
         <div class="repo-actions">
           <a :href="r.url" target="_blank" rel="noopener" class="btn btn-primary">在 GitHub 查看 ↗</a>
-          <router-link v-if="r.extra" :to="r.extra.to" class="btn btn-ghost">{{ r.extra.text }} →</router-link>
+          <!-- 文档站是独立静态站，必须整页跳转；用 router-link 会变成 #/docs/ 导致空白页 -->
+          <a v-if="r.extra" :href="r.extra.href" class="btn btn-ghost">{{ r.extra.text }} →</a>
         </div>
       </article>
     </div>
