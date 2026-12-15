@@ -10,3 +10,8 @@
 # 头像也是哈希命名
 /avatar-*
   Cache-Control: public, max-age=31536000, immutable
+
+# 自托管字体（Inter / Instrument Serif）。文件名没带 hash，给 30 天缓存；
+# 以后换字体文件请改用新文件名，或者顺手清一下这里
+/fonts/*
+  Cache-Control: public, max-age=2592000

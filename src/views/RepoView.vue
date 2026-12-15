@@ -172,54 +172,62 @@ npx wrangler deploy  # 推到 Cloudflare，全球边缘节点生效</code></pre>
 </template>
 
 <style scoped>
-.repo-hero { padding: 3.4rem 0 2rem; text-align: center; }
+.repo-hero { padding: 4rem 0 2.2rem; text-align: center; }
 .repo-en {
-  font-size: .7rem; letter-spacing: .5em; color: var(--cyan);
-  text-transform: uppercase; text-indent: .5em; margin-bottom: 1.1rem;
+  font-size: .66rem; letter-spacing: .44em; color: var(--accent-1);
+  text-transform: uppercase; text-indent: .44em; margin-bottom: 1.2rem;
 }
 .repo-hero h1 {
-  font-family: var(--serif); font-weight: 700;
-  font-size: clamp(1.5rem, 3.8vw, 2.1rem); letter-spacing: .08em; line-height: 1.35;
+  font-family: var(--font-display); font-weight: 400;
+  font-size: clamp(1.8rem, 4.4vw, 2.6rem); letter-spacing: .01em; line-height: 1.2;
 }
 .repo-lead {
-  color: var(--text-2); max-width: 680px; margin: 1rem auto 0;
-  font-size: .96rem; letter-spacing: .03em; line-height: 1.85;
+  color: var(--text-2); max-width: 640px; margin: 1rem auto 0;
+  font-size: .92rem; letter-spacing: .01em; line-height: 1.9;
 }
-.repo-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; max-width: 560px; margin: 2rem auto 0; }
+.repo-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; max-width: 560px; margin: 2.2rem auto 0; }
 
 .repo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.1rem; }
 .repo-card {
-  background: var(--card); border: 1px solid var(--border); padding: 1.3rem;
-  box-shadow: var(--shadow); display: flex; flex-direction: column; gap: .7rem;
-  position: relative; overflow: hidden; transition: transform .2s, border-color .2s, box-shadow .2s;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.4rem;
+  box-shadow: var(--shadow); display: flex; flex-direction: column; gap: .75rem;
+  position: relative; overflow: hidden;
+  transition: transform .3s cubic-bezier(.22,1,.36,1), border-color .3s, box-shadow .3s;
 }
-.repo-card::before {
-  content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%;
-  background: linear-gradient(var(--gold), var(--cyan), transparent); opacity: .8;
+.repo-card:hover {
+  transform: translateY(-4px); border-color: rgba(137,170,204,.4);
+  box-shadow: var(--shadow-lg), 0 0 40px -20px rgba(137,170,204,.25);
 }
-.repo-card:hover { transform: translateY(-3px); border-color: rgba(14,155,176,.4); box-shadow: var(--shadow-lg); }
 .repo-card-head { display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
-.repo-label { font-size: .72rem; color: var(--gold); letter-spacing: .12em; border: 1px solid rgba(184,134,11,.35); padding: .1rem .5rem; }
-.repo-name { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92rem; color: var(--text); }
-.repo-desc { color: var(--text-2); font-size: .89rem; line-height: 1.7; }
+.repo-label {
+  font-size: .68rem; color: var(--accent-1); letter-spacing: .08em;
+  border: 1px solid rgba(137,170,204,.35); border-radius: 999px; padding: .1rem .6rem;
+}
+.repo-name { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9rem; color: var(--text); }
+.repo-desc { color: var(--text-2); font-size: .86rem; line-height: 1.8; }
 .repo-tags { display: flex; flex-wrap: wrap; gap: .35rem; }
-.repo-meta { color: var(--text-3); font-size: .78rem; letter-spacing: .04em; }
+.repo-meta { color: var(--text-3); font-size: .76rem; letter-spacing: .02em; }
 .repo-actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: auto; padding-top: .5rem; }
-.repo-actions .btn { padding: .45rem .95rem; font-size: .85rem; }
+.repo-actions .btn { padding: .45rem .95rem; font-size: .82rem; }
 
-.repo-note { color: var(--text-2); font-size: .84rem; line-height: 1.75; margin-top: .9rem; }
-.repo-note code { font-family: ui-monospace, Menlo, Consolas, monospace; background: var(--bg-2); padding: .1rem .35rem; color: var(--cyan-2); }
+.repo-note { color: var(--text-2); font-size: .82rem; line-height: 1.8; margin-top: .9rem; }
+.repo-note code {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  background: var(--bg-2); border-radius: 6px; padding: .1rem .4rem; color: var(--accent-1);
+}
 
 .stack-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
 
-.code-item { margin-bottom: 1.1rem; }
+.code-item { margin-bottom: 1.2rem; }
 .code-title {
-  font-size: .82rem; color: var(--text-2); letter-spacing: .06em; margin-bottom: .35rem;
-  padding-left: .6rem; border-left: 2px solid var(--gold);
+  font-size: .8rem; color: var(--text-2); letter-spacing: .04em; margin-bottom: .4rem;
+  padding-left: .65rem; border-left: 2px solid var(--accent-1);
 }
 .code-block {
-  background: #1e2434; color: #d8dee9; border: 1px solid #2c3448;
-  padding: 1rem 1.1rem; overflow-x: auto; font-size: .8rem; line-height: 1.7;
+  background: #0b0b0e; color: #c7d2e0; border: 1px solid var(--border);
+  border-radius: 16px; padding: 1.05rem 1.15rem; overflow-x: auto;
+  font-size: .8rem; line-height: 1.75;
   font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0;
   box-shadow: var(--shadow);
 }
@@ -228,11 +236,11 @@ npx wrangler deploy  # 推到 Cloudflare，全球边缘节点生效</code></pre>
 .repo-cta { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1.4rem; }
 
 @media (max-width: 640px) {
-  .repo-hero { padding: 2.2rem 0 1.4rem; }
-  .repo-en { font-size: .56rem; letter-spacing: .3em; }
-  .repo-lead { font-size: .9rem; }
+  .repo-hero { padding: 2.6rem 0 1.6rem; }
+  .repo-en { font-size: .54rem; letter-spacing: .3em; }
+  .repo-lead { font-size: .86rem; }
   .repo-stats { grid-template-columns: 1fr; gap: .6rem; }
   .repo-grid { grid-template-columns: 1fr; }
-  .code-block { font-size: .72rem; padding: .8rem; }
+  .code-block { font-size: .72rem; padding: .85rem; border-radius: 14px; }
 }
 </style>

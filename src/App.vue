@@ -1,5 +1,5 @@
 <script setup>
-import { ref, provide } from 'vue'
+import { ref, provide, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { SITE_CONFIG } from './config'
 import { useAuth } from './composables/useAuth'
@@ -9,6 +9,15 @@ const router = useRouter()
 const { user, isLoggedIn, isAdmin, logout } = useAuth()
 const toastMsg = ref('')
 let toastTimer = null
+
+/* 滚动后给悬浮导航加一层阴影 */
+const scrolled = ref(false)
+function onScroll() { scrolled.value = window.scrollY > 100 }
+onMounted(() => {
+  onScroll()
+  window.addEventListener('scroll', onScroll, { passive: true })
+})
+onUnmounted(() => window.removeEventListener('scroll', onScroll))
 
 function showToast(msg) {
   toastMsg.value = msg
@@ -29,15 +38,16 @@ function handleLogout() {
 </script>
 
 <template>
-  <nav class="navbar">
-    <div class="container nav-inner">
+  <nav class="navbar" :class="{ 'nav-scrolled': scrolled }">
+    <div class="nav-pill">
       <router-link to="/" class="brand">
-        <span class="brand-mark">◆</span>
+        <span class="brand-mark">JX</span>
         <span class="brand-text">
           <span class="brand-cn">{{ cfg.siteName }}</span>
           <span class="brand-en">BOOKMARKS</span>
         </span>
       </router-link>
+      <span class="nav-divider"></span>
       <div class="nav-links">
         <router-link to="/" class="nav-link">首页</router-link>
         <router-link to="/bookmarks" class="nav-link">收藏夹</router-link>

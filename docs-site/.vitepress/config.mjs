@@ -21,6 +21,9 @@ export default defineConfig({
   // 挂在个人站的 /docs/ 子路径下，所有资源引用都会自动带上这个前缀
   base: '/docs/',
 
+  // 与主站深色主题保持一致：默认进入深色，右上角仍可切回浅色
+  appearance: 'dark',
+
   // markdown 源在 pages/（由 sync-docs.mjs 从 langchain_demo 同步，已被 gitignore）
   srcDir: './pages',
 

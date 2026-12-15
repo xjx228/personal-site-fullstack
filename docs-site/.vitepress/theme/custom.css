@@ -1,5 +1,13 @@
 /* 文档站自定义样式：只做小幅修补，主体沿用 VitePress 默认主题 */
 
+/* 品牌色对齐主站的蓝调渐变（#89AACC → #4E85BF） */
+:root {
+  --vp-c-brand-1: #89AACC;
+  --vp-c-brand-2: #6f9cc9;
+  --vp-c-brand-3: #4E85BF;
+  --vp-c-brand-soft: rgba(137, 170, 204, .14);
+}
+
 /* 每页底部的「在 GitHub 查看此文档」 */
 .gh-source {
   margin: 32px 0 8px;

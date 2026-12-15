@@ -19,8 +19,8 @@ function hash(str) {
   for (const c of String(str)) h = (h * 31 + c.charCodeAt(0)) % 360
   return h
 }
-const bg = computed(() => `hsl(${hash(hostOf(props.bm.url))}, 70%, 92%)`)
-const color = computed(() => `hsl(${hash(hostOf(props.bm.url))}, 65%, 38%)`)
+const bg = computed(() => `hsl(${hash(hostOf(props.bm.url))}, 36%, 17%)`)
+const color = computed(() => `hsl(${hash(hostOf(props.bm.url))}, 52%, 74%)`)
 const host = computed(() => hostOf(props.bm.url))
 const date = computed(() => (props.bm.createdAt ? String(props.bm.createdAt).slice(0, 10) : ''))
 </script>

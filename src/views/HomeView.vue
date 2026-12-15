@@ -36,13 +36,17 @@ function hostOf(url) {
       <div class="hero-meta">
         <span v-for="(m, i) in cfg.meta" :key="i">{{ m }}<span v-if="i < cfg.meta.length - 1"> · </span></span>
       </div>
+      <div class="hero-actions">
+        <router-link to="/bookmarks" class="btn btn-primary">浏览收藏夹</router-link>
+        <a href="/docs/" class="btn btn-ghost">阅读笔记 ↗</a>
+      </div>
       <div class="socials">
         <a v-for="s in cfg.socials" :key="s.name" :href="s.url" class="social-link" target="_blank" rel="noopener">{{ s.name }}</a>
       </div>
     </div>
   </header>
 
-  <div v-if="offline" class="offline-banner">⚠️ GitHub 连接不稳定，当前显示本地缓存数据；联网后会自动同步</div>
+  <div v-if="offline" class="container"><div class="offline-banner">⚠️ GitHub 连接不稳定，当前显示本地缓存数据；联网后会自动同步</div></div>
   <section class="container">
     <div class="stats-grid">
       <div class="stat-card"><div class="stat-num">{{ stats.totalBookmarks }}</div><div class="stat-label">收藏总数</div></div>
