@@ -1,7 +1,6 @@
 import { createApp } from 'vue'
 import { createRouter, createWebHashHistory } from 'vue-router'
 import App from './App.vue'
-import HomeView from './views/HomeView.vue'
 import BookmarksView from './views/BookmarksView.vue'
 import GuestbookView from './views/GuestbookView.vue'
 import LoginView from './views/LoginView.vue'
@@ -11,10 +10,10 @@ import RepoView from './views/RepoView.vue'
 import { useAuth } from './composables/useAuth'
 import './styles.css'
 
-const router = createRouter({
+export const router = createRouter({
   history: createWebHashHistory(),
   routes: [
-    { path: '/', name: 'home', component: HomeView },
+    { path: '/', component: { mounted() { location.reload() }, render: () => null } },
     { path: '/bookmarks', name: 'bookmarks', component: BookmarksView },
     { path: '/guestbook', name: 'guestbook', component: GuestbookView },
     { path: '/login', name: 'login', component: LoginView },

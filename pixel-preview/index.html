@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>暗黑弦卷心 · 像素空间</title>
+  <style>
+    :root { --sky:#e5f0ff; --ink:#142c50; --paper:#fff; --hot:#ee632a; --dot:#bfd4ed; --soft:#425f83 }
+    :root.dark { --sky:#111f39; --ink:#e9f4ff; --paper:#203250; --hot:#ff995e; --dot:#2c4264; --soft:#b7ccec; color-scheme:dark }
+    body { margin:0; background:var(--sky); color:var(--ink); font:600 15px/1.5 "Microsoft YaHei",sans-serif }
+    [hidden] { display:none!important }
+    #boot { position:fixed; inset:0; display:grid; place-content:center; gap:12px; justify-items:center; background:var(--sky); z-index:10 }
+    #boot progress { appearance:none; width:224px; height:18px; border:3px solid var(--ink); padding:2px; background:var(--paper); color:var(--hot) }
+    progress::-webkit-progress-bar { background:transparent }
+    progress::-webkit-progress-value { background:repeating-linear-gradient(90deg,var(--hot) 0 10px,transparent 10px 12px) }
+    progress::-moz-progress-bar { background:var(--hot) }
+    #retry { color:inherit; padding:8px }
+  </style>
+  <script>
+    const key = 'vitepress-theme-appearance'
+    function syncMode() {
+      let mode
+      try { mode = localStorage.getItem(key) } catch {}
+      document.documentElement.classList.toggle('dark', mode === 'dark' ||
+        (mode === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches))
+    }
+    syncMode()
+  </script>
+</head>
+<body>
+  <section id="boot" role="status">
+    <b id="statusText">正在准备像素空间</b>
+    <progress max="4" value="1" aria-label="启动进度"></progress>
+    <a id="retry" href="" hidden>重新加载 ↻</a>
+    <noscript>需要启用 JavaScript 才能驾驶机器人。</noscript>
+  </section>
+  <main id="world" hidden>
+    <div class="tools">
+      <button id="mode" aria-label="切换明暗模式"></button>
+      <button id="sound" aria-label="开启音效" aria-pressed="false"></button>
+    </div>
+    <div id="wallet">
+      <div aria-live="polite"><canvas width="14" height="16" role="img" aria-label="金币"></canvas><b id="balance">0</b></div>
+      <button id="give" aria-label="投一枚金币给暗黑弦卷心" title="投一枚金币给暗黑弦卷心">投币 ↗</button>
+    </div>
+    <header>
+      <canvas id="title" role="img" aria-label="暗黑弦卷心"></canvas>
+      <span role="status" id="receipt"></span>
+      <p>驾驶小车捡金币 · 靠近文件夹打开</p>
+    </header>
+    <div id="field" aria-label="机器人活动区域">
+      <canvas id="track"></canvas>
+      <div id="rover"><canvas width="36" height="34"></canvas><b>▼</b></div>
+    </div>
+    <div id="stick" aria-label="拖动摇杆驾驶机器人" role="group"><span></span></div>
+    <footer>
+      <span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或方向键移动</span>
+      <span class="touch">拖动摇杆移动 · 点文件夹进入</span>
+      <output aria-hidden="true"></output>
+    </footer>
+    <dialog aria-labelledby="room">
+      <div class="panel">
+        <div class="bar"><b id="room"></b><button id="close" aria-label="关闭">×</button></div>
+        <div class="deck">
+          <div class="back"></div><div class="back"></div>
+          <article aria-live="polite">
+            <canvas width="40" height="34"></canvas>
+            <h2></h2><p></p>
+            <a target="_blank" rel="noopener noreferrer">打开 ↗</a>
+          </article>
+        </div>
+        <div class="pager">
+          <button id="prev" aria-label="上一张">←</button>
+          <span></span>
+          <button id="next" aria-label="下一张">→</button>
+        </div>
+      </div>
+    </dialog>
+  </main>
+  <script>
+    // 按 HTML、样式、脚本、首帧四个就绪节点推进，慢连接不伪造进度。
+    const boot = document.querySelector('#boot')
+    const progress = boot.querySelector('progress')
+    const statusText = boot.querySelector('#statusText')
+    const retry = boot.querySelector('#retry')
+    const slow = setTimeout(() => {
+      statusText.textContent = '仍在加载，请稍候…'
+      retry.hidden = false
+    }, 6000)
+    function resource(node) {
+      return new Promise((resolve, reject) => {
+        node.onload = () => { progress.value++; resolve() }
+        node.onerror = reject
+        document.head.append(node)
+      })
+    }
+    Promise.all([
+      resource(Object.assign(document.createElement('link'), { rel:'stylesheet', href:'game.css' })),
+      resource(Object.assign(document.createElement('script'), { src:'game.js' }))
+    ]).then(() => {
+      document.querySelector('#world').hidden = false
+      startWorld()
+      requestAnimationFrame(() => {
+        clearTimeout(slow)
+        progress.value = 4
+        requestAnimationFrame(() => boot.remove())
+      })
+    }).catch(() => {
+      clearTimeout(slow)
+      statusText.textContent = '加载失败，请检查网络'
+      retry.hidden = false
+    })
+  </script>
+</body>
+</html>

@@ -4,14 +4,70 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#08080a">
-  <meta name="color-scheme" content="dark">
-  <title>个人空间 · 我的书签</title>
+  <meta name="color-scheme" content="dark light">
+  <title>暗黑弦卷心 · 像素空间</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔖</text></svg>">
-  <!-- 首屏前先把背景刷成深色，避免网络慢时闪白 -->
-  <style>html,body{background:#08080a;color:#f4f4f6;margin:0}</style>
+  <style>
+    :root { --sky:#e5f0ff; --ink:#142c50; --paper:#fff; --hot:#ee632a; --dot:#bfd4ed; --soft:#425f83 }
+    :root.dark { --sky:#111f39; --ink:#e9f4ff; --paper:#203250; --hot:#ff995e; --dot:#2c4264; --soft:#b7ccec; color-scheme:dark }
+    [hidden] { display:none!important }
+    #boot { position:fixed; inset:0; display:grid; place-content:center; gap:12px; justify-items:center; background:var(--sky); z-index:999; font:600 15px/1.5 "Microsoft YaHei",sans-serif }
+    #boot progress { appearance:none; width:224px; height:18px; border:3px solid var(--ink); padding:2px; background:var(--paper); color:var(--hot) }
+    progress::-webkit-progress-bar { background:transparent }
+    progress::-webkit-progress-value { background:repeating-linear-gradient(90deg,var(--hot) 0 10px,transparent 10px 12px) }
+    progress::-moz-progress-bar { background:var(--hot) }
+    #retry { color:inherit; padding:8px }
+    body { margin:0; color:var(--ink); background:var(--sky) }
+  </style>
+  <script>
+    // VitePress 也会保存 auto，首屏在加载 Vue 前就解析为系统配色。
+    const appearanceKey = 'vitepress-theme-appearance'
+    const systemDark = matchMedia('(prefers-color-scheme: dark)')
+    window.syncAppearance = function (mode) {
+      try {
+        const saved = localStorage.getItem(appearanceKey)
+        mode = mode || saved || 'light'
+        if (mode !== saved) localStorage.setItem(appearanceKey, mode)
+      } catch {}
+      const light = !mode || mode === 'light' || (mode === 'auto' && !systemDark.matches)
+      document.documentElement.classList.toggle('light', light)
+      document.documentElement.classList.toggle('dark', !light)
+      document.querySelector('meta[name="theme-color"]').content = light ? '#f5f8fc' : '#08080a'
+      return light
+    }
+    window.syncAppearance()
+    window.addEventListener('error', event => {
+      if (event.target instanceof HTMLScriptElement && event.target.type === 'module') {
+        window.failBoot?.()
+      }
+    }, true)
+  </script>
 </head>
 <body>
+  <section id="boot" role="status">
+    <b id="statusText">正在准备像素空间</b>
+    <progress max="4" value="1" aria-label="启动进度"></progress>
+    <a id="retry" href="" hidden>重新加载 ↻</a>
+    <noscript>需要启用 JavaScript 才能驾驶机器人。</noscript>
+  </section>
   <div id="app"></div>
-  <script type="module" src="/src/main.js"></script>
+  <script>
+    const boot = document.querySelector('#boot')
+    const slow = setTimeout(() => {
+      boot.querySelector('b').textContent = '仍在加载，请稍候…'
+      boot.querySelector('a').hidden = false
+    }, 6000)
+    window.failBoot = () => {
+      clearTimeout(slow)
+      boot.querySelector('b').textContent = '加载失败，请检查网络'
+      boot.querySelector('a').hidden = false
+    }
+    window.finishBoot = () => {
+      clearTimeout(slow)
+      boot.querySelector('progress').value = 4
+      requestAnimationFrame(() => boot.remove())
+    }
+  </script>
+  <script type="module" src="/src/entry.js"></script>
 </body>
 </html>

@@ -2,9 +2,7 @@ export const SITE_CONFIG = {
   siteName: '我的书签',
   name: '暗黑弦卷心',
   avatarText: '暗',
-  headline: '你好，我是 <span class="accent">暗黑弦卷心</span>',
-  bio: '欢迎查看我的主页',
-  meta: ['📍 北京', '✉️ 1786936629@qq.com', '💼 软件测试'],
+  bio: '遇到好东西，就收在这里。',
   socials: [
     { name: 'GitHub', url: 'https://github.com' },
     { name: 'B站', url: 'https://space.bilibili.com/269687701?spm_id_from=333.1007.0.0' },

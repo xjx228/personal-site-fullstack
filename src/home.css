@@ -1,0 +1,112 @@
+#app:has(.evening) { min-height:100vh; background:#1d263e; }
+.evening {--apricot:#ffb895; --paper:#fff3dc; --muted:#bdc6d7; --night:#1d263e; --edge:#ffffff26; container-type:inline-size; color:var(--paper); background:var(--night); font:14px/1.55 "PingFang SC","Microsoft YaHei",sans-serif; position:relative; isolation:isolate}
+.evening :is(button,a) {display:inline-flex; align-items:center; justify-content:center; gap:.5em; font:inherit; cursor:pointer; text-decoration:none; color:inherit; padding:0; background:none; border:0; transition:color .2s,transform .24s,background .2s}
+.evening a:not(.collect):hover {color:var(--apricot)}
+.evening :is(button,a):active {transform:translateY(1px)}
+.evening .rooftop {position:relative; padding-top:max(55px,7.4cqw); min-height:42.64cqw; overflow:hidden}
+.evening .sky {position:absolute; width:100%; bottom:0; left:0; display:block; transform:none}
+.evening .sky img {width:100%; height:auto; display:block; pointer-events:none}
+.evening canvas {position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
+.evening .hello {position:relative; margin:4.5cqw auto 0 7.5%; width:max-content; max-width:52%; pointer-events:none}
+.evening .hello p {font-size:clamp(15px,1.74cqw,21px); color:var(--paper); padding:0; margin:0; letter-spacing:.07em}
+.evening h1 {font-family:inherit; font-size:clamp(35px,5.6cqw,78px); line-height:1.2; letter-spacing:-.018em; color:var(--paper); position:relative; width:max-content; margin:.16em 0 .26em; font-weight:600}
+.evening h1 svg {position:absolute; width:.55em; top:-.06em; right:-.52em; transform-origin:bottom left; animation:xjx-draw .6s .35s backwards}
+@keyframes xjx-draw {from {transform:scale(.05) rotate(-18deg); opacity:0}70% {transform:scale(1.12)}}
+.evening .hello .bio {color:#d5dae3; font-size:clamp(12px,1.46cqw,17px); letter-spacing:.015em}
+.evening .actions {gap:2.35cqw; margin-top:2.3cqw; font-size:clamp(13px,1.44cqw,16px)}
+.evening .actions a {pointer-events:auto}
+.evening .collect {background:var(--apricot); font-weight:600; padding:0 1.3em; height:3em; color:#1d2438; border-radius:7px}
+.evening .collect:hover {color:#1d2438; transform:translateY(-2px); background:#ffcbab}
+.evening .notes {position:relative; gap:.38em; height:2.6em}
+.evening .notes svg {position:absolute; bottom:0; left:-2%; width:106%; height:6px; color:var(--apricot); stroke-dasharray:110; stroke-dashoffset:0; transition:stroke-dashoffset .3s}
+.evening .notes:hover svg {stroke-dashoffset:110}
+.evening .motion {position:absolute; bottom:1.4cqw; right:3%; width:34px; height:34px; border-radius:50%; background:#121c3399; color:#fff2db; border:1px solid #fff2db66}
+.evening .motion:hover {background:var(--night); color:var(--apricot)}
+.evening .shelf {padding:3.25cqw 7% 4cqw}
+.evening .shelf-top {justify-content:space-between; border-bottom:1px solid var(--edge); padding-bottom:1.5cqw}
+.evening h2 {font-size:clamp(18px,2.15cqw,26px); line-height:1.5; color:var(--paper); letter-spacing:.06em; margin:0; font-weight:600}
+.evening .more {font-size:clamp(12px,1.32cqw,15px); color:var(--muted)}
+.evening .more span,.evening .notes span,.evening .links i {font:18px/1 Arial; transition:transform .25s,color .25s}
+.evening .more:hover span {transform:translateX(5px)}
+.evening .links {display:grid; grid-template-columns:repeat(auto-fit,minmax(24%,1fr)); gap:5.2cqw; margin-top:2.3cqw}
+.evening .links a {gap:1.3cqw; justify-content:flex-start; text-align:left; font:500 clamp(13px,1.55cqw,18px)/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+.evening .mark {width:clamp(24px,3cqw,36px); height:auto; transition:transform .25s}
+.evening .links small {display:block; color:var(--muted); font-size:clamp(11px,1.25cqw,14px); font-weight:400}
+.evening .links i {margin-left:auto; color:#a8b4ca}
+.evening .links a:hover i,.evening .notes:hover span {transform:translate(3px,-3px); color:var(--apricot)}
+.evening .links a:hover .mark {transform:translateY(-3px) rotate(-6deg)}
+@container (max-width:740px) {
+  .evening .rooftop {min-height:48cqw}
+  .evening .sky {mask-image:linear-gradient(transparent,black 14%)}
+  .evening .hello {margin-top:3.6cqw}
+  .evening .links {gap:3.5cqw}
+}
+@container (max-width:630px) {
+  .evening .rooftop {padding-top:60px; padding-bottom:calc(58cqw + 15px)}
+  .evening .sky {width:177%; left:-71%; mask-image:linear-gradient(transparent,black 22%)}
+  .evening .hello {margin:16px 6.5% 0; max-width:88%}
+  .evening h1 {font-size:clamp(33px,9.7cqw,46px)}
+  .evening .hello .bio {font-size:clamp(12px,3.3cqw,15px); letter-spacing:0}
+  .evening .actions {gap:24px; margin-top:18px}
+  .evening .actions a {height:44px}
+  .evening .motion {width:44px; bottom:2%; left:5%; right:auto}
+  .evening .shelf {padding:15px 6.5% 20px}
+  .evening .links {grid-template-columns:1fr; gap:0; margin:0}
+  .evening .links a {gap:13px; padding:11px 0; font-size:14px}
+}
+
+.evening .actions, .evening .shelf-top { display:flex; align-items:center; }
+.evening .links span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.evening .mark { flex-shrink:0; font-size:26px; text-align:center; }
+.evening .summary { display:flex; flex-wrap:wrap; gap:1em; font-size:13px; color:var(--muted); margin-top:32px; }
+.evening .summary span { margin-right:auto; }
+.home-footer { background:#1d263e; margin:0; color:#bdc6d7; }
+.home-nav { position:absolute; top:0; width:100%; z-index:5; }
+.home-bar { margin:auto; width:86%; height:max(55px,7.4vw); display:flex; align-items:center; color:#fff3dc; }
+.home-bar .brand { margin-right:auto; padding:0; color:inherit; }
+.home-bar .brand svg { color:#ffb895; transform:rotate(-7deg); }
+.home-bar .brand-text { display:block; }
+.home-bar .brand-cn { font-size:clamp(17px,1.95vw,24px); }
+.home-bar .nav-link { color:inherit; font-size:clamp(14px,1.2vw,18px); background:none; padding:.55em 1.1em; }
+.home-bar .nav-link:hover, .home-bar .router-link-active.nav-link { color:#ffb895; }
+.home-bar .router-link-active.nav-link { text-decoration:underline; text-underline-offset:.6em; }
+.home-bar .nav-login { margin-left:2vw; padding-right:0; }
+.home-bar .nav-login::before { content:""; width:14px; height:16px; background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff3dc' stroke-width='1.7'%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E"); }
+.home-bar .nav-username { max-width:12vw; overflow:hidden; }
+.menu-toggle, .mobile-login { display:none; }
+@media (max-width: 940px) {
+  .home-bar { height:56px; }
+  .home-bar .nav-links { display:none; position:absolute; right:6%; top:52px; flex-direction:column; padding:10px; background:#101a30; border-radius:10px; }
+  .home-bar .nav-links.open, .home-bar .nav-src { display:flex; }
+  .home-bar .nav-login { display:none; }
+  .home-bar .nav-username { max-width:40vw; }
+  .mobile-login { display:block; text-decoration:none; margin-right:18px; }
+  .menu-toggle { display:block; cursor:pointer; background:none; border:none; color:inherit; font-size:22px; height:44px; width:44px; }
+}
+@media (max-width: 630px) {
+  .evening .summary span { width:100%; }
+  .evening .links a+a { border-top:1px solid var(--edge); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .evening * { animation:none!important; transition:none!important; }
+}
+
+.home-bar .theme-toggle { margin-right: 1vw; }
+.light #app:has(.evening), .light .home-footer { background: #f6faff; }
+.light .evening {
+  --paper: #182f4b; --muted: #475f79; --night: #f6faff;
+  --edge: #ceddeb; --apricot: #a33f27;
+}
+.light .rooftop { background: #d6edff; }
+.light .home-bar, .light .home-bar .nav-username { color: #182f4b; }
+.light .home-bar .brand svg, .light .home-bar .nav-link:hover,
+.light .home-bar .router-link-active.nav-link { color: #a33f27; }
+.light .home-bar .nav-login::before { filter: brightness(.25); }
+.light .home-footer, .light .evening .hello .bio, .light .evening .links i { color: #435972; }
+.light .evening .collect { background: #223e60; color: white; }
+.light .evening .collect:hover { background: #325779; }
+.light .evening .links svg { filter: brightness(.67); }
+.light .evening .motion:hover { color: #223e60; }
+@media (max-width: 940px) {
+  .light .home-bar .nav-links { background: white; box-shadow: var(--shadow-lg); }
+}
