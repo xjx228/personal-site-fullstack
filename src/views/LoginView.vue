@@ -1,9 +1,10 @@
 <script setup>
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuth } from '../composables/useAuth'
 
 const router = useRouter()
+const destination = useRoute().query.from === 'map' ? '/' : '/guestbook'
 const { login, register } = useAuth()
 
 const mode = ref('login') // login | register
@@ -22,14 +23,14 @@ async function submit() {
   try {
     if (mode.value === 'login') {
       await login(username.value.trim(), password.value)
-      router.push('/guestbook')
+      router.replace(destination)
     } else {
       const data = await register(username.value.trim(), password.value, nickname.value.trim(), email.value.trim())
       if (data.recoveryCode) {
         // 注册成功：先让用户保存恢复码，再进入站内
         newCode.value = data.recoveryCode
       } else {
-        router.push('/guestbook')
+        router.replace(destination)
       }
     }
   } catch (e) {
@@ -49,7 +50,7 @@ async function copyCode() {
 }
 
 function goInside() {
-  router.push('/guestbook')
+  router.replace(destination)
 }
 </script>
 

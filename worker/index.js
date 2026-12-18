@@ -1,6 +1,5 @@
 /**
  * 个人网站后端 — Cloudflare Workers 版
- * 与 Express 版接口完全一致（25 个路由），前端代码零改动。
  *
  * 绑定与变量（见 wrangler.toml）：
  *   DB            D1 数据库
@@ -132,6 +131,21 @@ app.get('/api/auth/me', async (c) => {
   const me = await currentUser(c)
   if (!me) return c.json(UNAUTHORIZED, 401)
   return c.json({ user: await db.getUserById(c.env, me.id) })
+})
+
+/* ================= 首页金币 ================= */
+app.on(['GET', 'POST'], '/api/coins', async (c) => {
+  c.header('Cache-Control', 'no-store')
+  const me = await currentUser(c)
+  if (!me) return c.json(UNAUTHORIZED, 401)
+  let action
+  if (c.req.method === 'POST') {
+    action = (await body(c))?.action
+    if (action !== 'collect' && action !== 'give') return c.json({ message: '无效的金币操作' }, 400)
+    if (!rateLimit('coins:' + me.id, 40, 60000)) return c.json({ message: '操作太频繁，请稍后再试' }, 429)
+  }
+  const wallet = await db.coinWallet(c.env, me.id, action)
+  return c.json({ ...wallet, username: me.username })
 })
 
 /* ================= 找回密码 ================= */

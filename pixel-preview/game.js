@@ -203,18 +203,94 @@ window.startWorld = function startWorld() {
     'kyyoyywwyoyyok','kyyoyywwyoyyok','kyyoyyyyyoyook','koyyoooooyyook',
     '.koyyyyyyyook.','.kooyyyyooook.','..kkooooookk..','....kkkkkk....'
   ],0,0,{k:'#683b14',o:'#f18b16',y:'#ffcd29',w:'#fff7aa'})
-  const walletKey='xjx-pixel-coins'
-  let balance=0, sent=0, noticeTimer
-  try {
-    const saved=JSON.parse(localStorage.getItem(walletKey))
-    if(saved){balance=saved.balance;sent=saved.sent}
-  } catch {}
-  function updateWallet(){
-    $('#balance').textContent=balance
-    give.title='投一枚金币给暗黑弦卷心 · 累计已投 '+sent+' 枚'
-    try { localStorage.setItem(walletKey,JSON.stringify({balance,sent})) } catch {}
+  const account=$('#account')
+  account.href=site+'/#/login?from=map'
+  function readToken(){
+    try { return location.protocol==='file:' ? '' : localStorage.getItem('bm_auth_token') || '' }
+    catch { return '' }
   }
-  updateWallet()
+  const token=readToken()
+  if(token){
+    account.textContent='账号'
+    account.href=site+'/#/account'
+    account.title='账号设置'
+  }
+  const refillMs=10000
+  let ready=!token, pending=0
+  let balance=0, sent=0, noticeTimer
+  function notice(message){
+    clearTimeout(noticeTimer)
+    receipt.textContent=message
+    noticeTimer=setTimeout(()=>receipt.textContent='',2400)
+  }
+  function updateWallet(){
+    $('#balance').textContent=ready ? balance : '–'
+    give.disabled=!ready || pending>0
+    give.title='投一枚金币给暗黑弦卷心 · 累计已投 '+sent+' 枚'
+  }
+  async function syncWallet(action){
+    if(!token){
+      if(action==='collect')balance++
+      if(action==='give'){balance--;sent++}
+      updateWallet()
+      return true
+    }
+    pending++
+    updateWallet()
+    try {
+      const res=await fetch('/api/coins',{
+        method:action?'POST':'GET',
+        headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+        body:action?JSON.stringify({action}):undefined,
+        keepalive:true,signal:AbortSignal.timeout?.(15000)
+      })
+      if(res.status===401){
+        if(readToken()===token)localStorage.removeItem('bm_auth_token')
+        location.reload()
+        return false
+      }
+      if(!res.ok)throw new Error()
+      const data=await res.json()
+      // 每次拾取或投币，此值都加一，防止并发请求乱序覆盖新余额。
+      if(data.balance+2*data.sent>=balance+2*sent){
+        balance=data.balance
+        sent=data.sent
+        ready=true
+        account.textContent='账号'
+        account.title=data.username+' · 账号设置'
+        account.href=site+'/#/account'
+        account.onclick=null
+        if(!action||!data.accepted){
+          const limit=Math.max(0,capacity-data.missing)
+          while(coins.length>limit)coins.pop().el.remove()
+          scatter(limit)
+          nextCoin=coins.length<capacity?performance.now()+data.refillIn:0
+        }
+      }
+      if(!data.accepted)notice(action==='give'?'金币不足':'金币还在刷新中')
+      return data.accepted
+    } catch {
+      ready=false
+      account.textContent='重试'
+      account.title='重新读取账号金币'
+      account.onclick=e=>{
+        e.preventDefault()
+        if(!pending)syncWallet()
+      }
+      notice('金币同步失败，请点左上角重试')
+      return false
+    } finally {
+      pending--
+      updateWallet()
+    }
+  }
+  window.addEventListener('storage',e=>{
+    if(e.key==='bm_auth_token'&&readToken()!==token)location.reload()
+  })
+  window.addEventListener('pageshow',e=>{
+    if(e.persisted&&readToken()!==token)location.reload()
+    else if(e.persisted&&token)syncWallet()
+  })
   function coinAt(parent,x,y){
     const el=coinIcon.cloneNode()
     el.getContext('2d').drawImage(coinIcon,0,0)
@@ -237,24 +313,18 @@ window.startWorld = function startWorld() {
       {transform:'translate('+dx+'px,'+dy+'px) scale(.65)'}
     ],{duration:430,easing:'ease-in-out'}).onfinish=()=>el.remove()
   }
-  give.onclick=()=>{
-    clearTimeout(noticeTimer)
-    if(balance>0){
-      balance--;sent++
-      updateWallet()
-      fly(give,title)
-      tone(880)
-      receipt.textContent='已投给暗黑弦卷心 · 累计 '+sent+' 枚'
-    }else{
-      receipt.textContent='开小车碰到金币就能捡起'
-    }
-    noticeTimer=setTimeout(()=>receipt.textContent='',1800)
+  give.onclick=async()=>{
+    if(!balance)return notice('开小车碰到金币就能捡起')
+    if(!await syncWallet('give'))return
+    fly(give,title)
+    tone(880)
+    notice('已投给暗黑弦卷心 · 累计 '+sent+' 枚')
   }
 
   const coins=[]
   let obstacles=[],nextCoin=0,capacity=0
-  function scatter(){
-    for(let tries=0;tries<100 && coins.length<capacity;tries++){
+  function scatter(limit){
+    for(let tries=0;tries<100 && coins.length<limit;tries++){
       const u=36+Math.random()*(width-72),v=55+Math.random()*(height-110)
       if(Math.hypot(u-x,v-y)<size*.9)continue
       if(obstacles.some(r=>u>r.left-26&&u<r.right+26&&v>r.top-28&&v<r.bottom+26))continue
@@ -271,11 +341,10 @@ window.startWorld = function startWorld() {
       coins.splice(i,1)
       fly(c.el,coinIcon)
       c.el.remove()
-      balance++
-      updateWallet()
+      syncWallet('collect')
       receipt.textContent=''
       tone(1046)
-      nextCoin=now+1200
+      if(nextCoin<=now)nextCoin=now+refillMs
     }
   }
 
@@ -403,6 +472,7 @@ window.startWorld = function startWorld() {
     })
     x=width*.5;y=height*(mobile ? .55 : .45);target=null;blocked=-1
     buttons.forEach(b=>b.classList.remove('target'))
+    const count=capacity?coins.length:(token?0:Infinity)
     coins.splice(0).forEach(c=>c.el.remove())
     capacity=mobile?5:8
     const bounds=field.getBoundingClientRect()
@@ -410,9 +480,10 @@ window.startWorld = function startWorld() {
       const r=el.getBoundingClientRect()
       return {left:r.left-bounds.left,right:r.right-bounds.left,top:r.top-bounds.top,bottom:r.bottom-bounds.top}
     })
-    scatter()
+    scatter(Math.min(count,capacity))
   }
   layout()
+  syncWallet()
   window.addEventListener('resize',layout)
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
   function moveTo(p,i=-1){
@@ -449,10 +520,10 @@ window.startWorld = function startWorld() {
         x+=dx*d;y+=dy*d
       }
       x=clamp(x,32,width-32);y=clamp(y,44,height-42)
-      if(distance)collect(now)
-      if(coins.length<capacity&&now>=nextCoin){
-        scatter()
-        nextCoin=now+1200
+      if(ready&&distance)collect(now)
+      if(ready&&coins.length<capacity&&now>=nextCoin){
+        scatter(coins.length+1)
+        nextCoin=coins.length<capacity?now+refillMs:0
       }
       if(prints.length||distance)drawTracks(now,oldX,oldY)
       if(target){

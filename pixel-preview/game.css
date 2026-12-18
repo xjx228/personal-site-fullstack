@@ -12,13 +12,16 @@ canvas { display:block; image-rendering:pixelated }
 .tools, header, footer { position:absolute; z-index:2 }
 .tools, header { top:clamp(22px,5vh,56px) }
 .tools { left:var(--edge); display:flex; gap:9px }
-.tools button, .pager button, #close {
+.tools button, #account, .pager button, #close {
   display:grid; place-items:center; width:44px; height:44px; background:var(--paper);
   border:2px solid var(--ink); box-shadow:3px 3px var(--ink); border-radius:4px
 }
 .tools button:hover, .pager button:hover, #close:hover { color:var(--hot) }
 .tools button:active, .pager button:active, #close:active { transform:translate(3px,3px); box-shadow:none }
 .tools canvas { width:24px; height:24px }
+#account { width:auto; padding:0 12px; text-decoration:none; font-size:14px }
+#account:hover { color:var(--hot) }
+#give:disabled { cursor:wait; opacity:.7 }
 header { left:50%; transform:translateX(-50%); text-align:center }
 #title { width:clamp(254px,30vw,490px); aspect-ratio:5/1 }
 header p { margin:6px 0 0; font-size:clamp(12px,1.2vw,17px); letter-spacing:.12em }
@@ -128,9 +131,17 @@ article a { display:inline-block; text-decoration:none; color:var(--paper); back
   header { top:80px }
   header p { display:none }
 }
-@media(max-width:360px) {
+@media(max-width:390px) {
+  #world { --edge:12px }
+  #account { padding:0 7px }
+  .tools button { width:38px }
   #give { padding:0 7px }
   #wallet div { padding:0 6px; gap:4px; font-size:16px }
+}
+@media(max-width:600px) and (orientation:landscape) {
+  #world { --edge:10px }
+  .tools button { width:36px }
+  #account { padding:0 6px }
 }
 @media(prefers-reduced-motion:reduce) {
   #rover b { animation:none; transform:translateX(-50%) }

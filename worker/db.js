@@ -1,7 +1,6 @@
 /**
  * 数据存储层 — Cloudflare D1（SQLite 语法，全异步）
- * 三张表：users / messages / announcements
- * 与原 Express 版字段完全一致，便于迁移
+ * 用户、金币、留言和公告
  */
 import { hashPassword, verifyPasswordHash, randomFromAlphabet, randomDigits, randomTempPassword } from './auth.js'
 
@@ -26,6 +25,12 @@ export const SCHEMA_STATEMENTS = [
     reset_code_tries INTEGER NOT NULL DEFAULT 0,
     token_version INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL DEFAULT (datetime('now', '+8 hours'))
+  )`,
+  `CREATE TABLE IF NOT EXISTS coin_wallets (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    balance INTEGER NOT NULL DEFAULT 0 CHECK (balance >= 0),
+    sent INTEGER NOT NULL DEFAULT 0,
+    full_at INTEGER NOT NULL DEFAULT 0
   )`,
   `CREATE TABLE IF NOT EXISTS messages (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -165,6 +170,39 @@ export async function updatePassword(env, userId, newPassword) {
 export async function getTokenVersion(env, userId) {
   const row = await env.DB.prepare('SELECT token_version FROM users WHERE id = ?').bind(userId).first()
   return row ? Number(row.token_version) || 0 : null
+}
+
+/* 金币只允许逐枚增减。full_at 表示 8 个拾取名额全部恢复的时间，刷新页面不会重置。 */
+export async function coinWallet(env, userId, action) {
+  const now = Date.now()
+  const interval = 10000
+  const limit = 8
+  let row
+  if (action === 'collect') {
+    row = await env.DB.prepare(`
+      INSERT INTO coin_wallets (user_id, balance, full_at) VALUES (?, 1, ?)
+      ON CONFLICT(user_id) DO UPDATE SET
+        balance = balance + 1, full_at = MAX(full_at, ?) + ?
+      WHERE full_at <= ?
+      RETURNING balance, sent, full_at
+    `).bind(userId, now + interval, now, interval, now + (limit - 1) * interval).first()
+  } else if (action === 'give') {
+    row = await env.DB.prepare(`
+      UPDATE coin_wallets SET balance = balance - 1, sent = sent + 1
+      WHERE user_id = ? AND balance > 0 RETURNING balance, sent, full_at
+    `).bind(userId).first()
+  }
+  const accepted = !action || !!row
+  if (!row) {
+    row = await env.DB.prepare('SELECT balance, sent, full_at FROM coin_wallets WHERE user_id = ?')
+      .bind(userId).first()
+  }
+  const remaining = Math.max(0, (row?.full_at || 0) - now)
+  return {
+    balance: row?.balance || 0, sent: row?.sent || 0, accepted,
+    missing: Math.ceil(remaining / interval),
+    refillIn: (remaining % interval) || interval,
+  }
 }
 
 /** 版主重置他人密码：生成随机临时密码并返回明文（仅本次展示） */
